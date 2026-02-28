@@ -1,0 +1,301 @@
+{
+    "openapi": "3.0.0",
+    "info": {
+        "title": "Hospindex API",
+        "description": "API documentation for the Hospindex platform, providing doctor and hospital discovery services.",
+        "contact": {
+            "email": "admin@hospindex.com"
+        },
+        "version": "1.0.0"
+    },
+    "servers": [
+        {
+            "url": "/api",
+            "description": "API Server"
+        }
+    ],
+    "paths": {
+        "/v1/doctors": {
+            "get": {
+                "tags": [
+                    "Doctors"
+                ],
+                "summary": "List all doctors",
+                "description": "Retrieve a paginated list of doctors with optional search and filtering.",
+                "operationId": "3bd7f901d4c45d331c4a3c3e4acfadd8",
+                "parameters": [
+                    {
+                        "name": "search",
+                        "in": "query",
+                        "description": "Search by name or bio",
+                        "required": false,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "city",
+                        "in": "query",
+                        "description": "Filter by city",
+                        "required": false,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "district",
+                        "in": "query",
+                        "description": "Filter by district",
+                        "required": false,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "per_page",
+                        "in": "query",
+                        "description": "Items per page",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "default": 15
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Successful operation"
+                    }
+                }
+            }
+        },
+        "/v1/doctors/{doctor}": {
+            "get": {
+                "tags": [
+                    "Doctors"
+                ],
+                "summary": "Get doctor details",
+                "description": "Retrieve detailed information about a specific doctor.",
+                "operationId": "aa7e9f27d2d08f829c7df242f686db46",
+                "parameters": [
+                    {
+                        "name": "doctor",
+                        "in": "path",
+                        "description": "Doctor ID",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Successful operation"
+                    },
+                    "404": {
+                        "description": "Doctor not found"
+                    }
+                }
+            }
+        },
+        "/v1/favorites": {
+            "get": {
+                "tags": [
+                    "Favorites"
+                ],
+                "summary": "List user favorites",
+                "description": "Retrieve a paginated list of the authenticated user's favorites.",
+                "operationId": "73003fc9991c2551730229a41b6636c5",
+                "responses": {
+                    "200": {
+                        "description": "Successful operation"
+                    },
+                    "401": {
+                        "description": "Unauthorized"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/v1/favorites/toggle": {
+            "post": {
+                "tags": [
+                    "Favorites"
+                ],
+                "summary": "Toggle favorite",
+                "description": "Add or remove a provider from the user's favorites.",
+                "operationId": "410785e7cdf6a9e0663cc3fb8d5ca7b1",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "favoritable_id",
+                                    "favoritable_type"
+                                ],
+                                "properties": {
+                                    "favoritable_id": {
+                                        "type": "integer",
+                                        "example": 1
+                                    },
+                                    "favoritable_type": {
+                                        "type": "string",
+                                        "enum": [
+                                            "App\\Models\\Doctor",
+                                            "App\\Models\\Hospital"
+                                        ],
+                                        "example": "App\\Models\\Doctor"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Status changed"
+                    },
+                    "401": {
+                        "description": "Unauthorized"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/v1/hospitals": {
+            "get": {
+                "tags": [
+                    "Hospitals"
+                ],
+                "summary": "List all hospitals",
+                "description": "Retrieve a paginated list of hospitals with optional search and filtering.",
+                "operationId": "54b8654407f00ff5b074703ae0a5faa2",
+                "parameters": [
+                    {
+                        "name": "search",
+                        "in": "query",
+                        "description": "Search by name or description",
+                        "required": false,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "city",
+                        "in": "query",
+                        "description": "Filter by city",
+                        "required": false,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "district",
+                        "in": "query",
+                        "description": "Filter by district",
+                        "required": false,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "per_page",
+                        "in": "query",
+                        "description": "Items per page",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "default": 15
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Successful operation"
+                    }
+                }
+            }
+        },
+        "/v1/hospitals/{hospital}": {
+            "get": {
+                "tags": [
+                    "Hospitals"
+                ],
+                "summary": "Get hospital details",
+                "description": "Retrieve detailed information about a specific hospital.",
+                "operationId": "28e3842475a5e2a4d7ba4f166db5391e",
+                "parameters": [
+                    {
+                        "name": "hospital",
+                        "in": "path",
+                        "description": "Hospital ID",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Successful operation"
+                    },
+                    "404": {
+                        "description": "Hospital not found"
+                    }
+                }
+            }
+        },
+        "/v1/metadata": {
+            "get": {
+                "tags": [
+                    "Metadata"
+                ],
+                "summary": "Get API metadata",
+                "description": "Retrieve metadata for filtering, including specialties, insurances, and locations.",
+                "operationId": "c9b8f7e10bb07dd7a8be75741965bd73",
+                "responses": {
+                    "200": {
+                        "description": "Successful operation"
+                    }
+                }
+            }
+        }
+    },
+    "components": {
+        "securitySchemes": {
+            "bearerAuth": {
+                "type": "http",
+                "bearerFormat": "JWT",
+                "scheme": "bearer"
+            }
+        }
+    },
+    "tags": [
+        {
+            "name": "Doctors",
+            "description": "Doctors"
+        },
+        {
+            "name": "Favorites",
+            "description": "Favorites"
+        },
+        {
+            "name": "Hospitals",
+            "description": "Hospitals"
+        },
+        {
+            "name": "Metadata",
+            "description": "Metadata"
+        }
+    ]
+}
