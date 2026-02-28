@@ -2,11 +2,11 @@
   <div class="group bg-white rounded-3xl p-6 border border-slate-100 hover:border-indigo-100 transition-all duration-300 hover:shadow-2xl hover:shadow-indigo-100/50 relative overflow-hidden">
     <!-- Favorite Toggle -->
     <button 
-      @click="$emit('toggle-favorite', provider)"
+      @click="handleToggle"
       class="absolute top-4 right-4 z-10 p-2 rounded-xl bg-slate-50 text-slate-400 hover:text-red-500 hover:bg-red-50 transition-all active:scale-90"
-      :class="{ 'text-red-500 bg-red-50': provider.is_favorite }"
+      :class="{ 'text-red-500 bg-red-50': isFavorited }"
     >
-      <Heart :class="{ 'fill-current': provider.is_favorite }" class="w-5 h-5" />
+      <Heart :class="{ 'fill-current': isFavorited }" class="w-5 h-5" />
     </button>
 
     <div class="flex flex-col h-full">
@@ -48,12 +48,23 @@
 </template>
 
 <script setup>
+import { computed } from 'vue';
 import { User, Building2, MapPin, Heart, ArrowRight, Users } from 'lucide-vue-next';
+import { useFavoriteStore } from '../stores/favorites';
 
-defineProps({
+const props = defineProps({
   provider: Object,
   type: String // 'doctor' or 'hospital'
 });
 
-defineEmits(['toggle-favorite']);
+const favorites = useFavoriteStore();
+const isFavorited = computed(() => favorites.isFavorited(props.provider.id, props.type));
+
+const handleToggle = () => {
+  favorites.toggleFavorite(props.provider, props.type).then(success => {
+    if (!success) {
+      alert('Please sign in to save favorites!');
+    }
+  });
+};
 </script>

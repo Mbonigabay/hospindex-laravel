@@ -138,6 +138,8 @@ import {
 } from 'lucide-vue-next';
 import ProviderCard from './ProviderCard.vue';
 
+import { useFavoriteStore } from '../stores/favorites';
+
 const type = ref('doctor');
 const search = ref('');
 const city = ref('');
@@ -148,6 +150,8 @@ const providers = ref([]);
 const total = ref(0);
 const lastPage = ref(1);
 const metadata = ref({});
+
+const favorites = useFavoriteStore();
 
 const fetchMetadata = async () => {
   try {
@@ -199,12 +203,12 @@ const resetFilters = () => {
 };
 
 const handleFavorite = (provider) => {
-  // Logic to handle favorites will go here (requires auth state)
-  alert('Please sign in to save favorites!');
+  // Logic is now handled within ProviderCard using the favorites store
 };
 
 onMounted(() => {
   fetchMetadata();
   fetchProviders();
+  favorites.fetchFavorites();
 });
 </script>
