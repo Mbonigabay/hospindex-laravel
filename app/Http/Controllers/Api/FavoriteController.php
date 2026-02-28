@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Http\Resources\FavoriteResource;
+use App\Services\FavoriteService;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Http\JsonResponse;
@@ -12,6 +13,10 @@ use OpenApi\Attributes as OA;
 
 class FavoriteController extends Controller
 {
+    public function __construct(
+        protected FavoriteService $favoriteService
+    ) {}
+
     #[OA\Get(
         path: '/v1/favorites',
         summary: 'List user favorites',
@@ -25,7 +30,7 @@ class FavoriteController extends Controller
     )]
     public function index(Request $request): AnonymousResourceCollection
     {
-        $favorites = $request->user()->favorites()->with('favoritable')->paginate();
+        $favorites = $this->favoriteService->getUserFavorites($request->user());
         return FavoriteResource::collection($favorites);
     }
 
@@ -57,22 +62,12 @@ class FavoriteController extends Controller
             'favoritable_type' => 'required|string|in:App\Models\Doctor,App\Models\Hospital',
         ]);
 
-        $user = $request->user();
-        $favorite = $user->favorites()
-            ->where('favoritable_id', $request->favoritable_id)
-            ->where('favoritable_type', $request->favoritable_type)
-            ->first();
+        $result = $this->favoriteService->toggleFavorite(
+            $request->user(),
+            $request->favoritable_id,
+            $request->favoritable_type
+        );
 
-        if ($favorite) {
-            $favorite->delete();
-            return response()->json(['message' => 'Removed from favorites', 'status' => 'removed']);
-        }
-
-        $user->favorites()->create([
-            'favoritable_id' => $request->favoritable_id,
-            'favoritable_type' => $request->favoritable_type,
-        ]);
-
-        return response()->json(['message' => 'Added to favorites', 'status' => 'added']);
+        return response()->json($result);
     }
 }

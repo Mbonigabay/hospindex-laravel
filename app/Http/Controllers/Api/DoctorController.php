@@ -4,7 +4,7 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Http\Resources\DoctorResource;
-use App\Models\Doctor;
+use App\Services\DoctorService;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 
@@ -12,6 +12,10 @@ use OpenApi\Attributes as OA;
 
 class DoctorController extends Controller
 {
+    public function __construct(
+        protected DoctorService $doctorService
+    ) {}
+
     #[OA\Get(
         path: '/v1/doctors',
         summary: 'List all doctors',
@@ -29,17 +33,7 @@ class DoctorController extends Controller
     )]
     public function index(Request $request): AnonymousResourceCollection
     {
-        $query = Doctor::search($request->get('search', ''))
-            ->when($request->get('city'), function ($search, $city) {
-                return $search->where('city', $city);
-            })
-            ->when($request->get('district'), function ($search, $district) {
-                return $search->where('district', $district);
-            });
-
-        $doctors = $query->query(function ($query) {
-            return $query->with(['specialties', 'hospitals'])->where('is_active', true);
-        })->paginate($request->get('per_page', 15));
+        $doctors = $this->doctorService->searchDoctors($request);
 
         return DoctorResource::collection($doctors);
     }
@@ -59,6 +53,6 @@ class DoctorController extends Controller
     )]
     public function show(Doctor $doctor): DoctorResource
     {
-        return new DoctorResource($doctor->load(['specialties', 'hospitals']));
+        return new DoctorResource($this->doctorService->getDoctorDetails($doctor));
     }
 }

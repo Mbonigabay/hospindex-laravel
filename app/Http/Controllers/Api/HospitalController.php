@@ -4,7 +4,7 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Http\Resources\HospitalResource;
-use App\Models\Hospital;
+use App\Services\HospitalService;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 
@@ -12,6 +12,10 @@ use OpenApi\Attributes as OA;
 
 class HospitalController extends Controller
 {
+    public function __construct(
+        protected HospitalService $hospitalService
+    ) {}
+
     #[OA\Get(
         path: '/v1/hospitals',
         summary: 'List all hospitals',
@@ -29,17 +33,7 @@ class HospitalController extends Controller
     )]
     public function index(Request $request): AnonymousResourceCollection
     {
-        $query = Hospital::search($request->get('search', ''))
-            ->when($request->get('city'), function ($search, $city) {
-                return $search->where('city', $city);
-            })
-            ->when($request->get('district'), function ($search, $district) {
-                return $search->where('district', $district);
-            });
-
-        $hospitals = $query->query(function ($query) {
-            return $query->with(['insurances'])->withCount('doctors')->where('is_active', true);
-        })->paginate($request->get('per_page', 15));
+        $hospitals = $this->hospitalService->searchHospitals($request);
 
         return HospitalResource::collection($hospitals);
     }
@@ -59,6 +53,6 @@ class HospitalController extends Controller
     )]
     public function show(Hospital $hospital): HospitalResource
     {
-        return new HospitalResource($hospital->load(['insurances', 'doctors']));
+        return new HospitalResource($this->hospitalService->getHospitalDetails($hospital));
     }
 }
